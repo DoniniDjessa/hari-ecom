@@ -1,4 +1,5 @@
-import { getUniverseCards } from "@/lib/catalog"
+import { getPromoBanner, getUniverseCards } from "@/lib/catalog"
+import { PromoBanner } from "@/components/PromoBanner"
 import { getSiteContent } from "@/lib/backoffice"
 import { CartProvider } from "@/components/CartProvider"
 import { Navbar } from "@/components/Navbar"
@@ -7,6 +8,7 @@ import { GoToTop, Intro, RevealOnScroll, WhatsAppWidget } from "@/components/Ext
 import { JsonLd } from "@/components/JsonLd"
 import { SavedProvider } from "@/components/Saved"
 import { InstallApp } from "@/components/InstallApp"
+import { PromoPopup } from "@/components/PromoPopup"
 import { Analytics } from "@/components/Analytics"
 import { Suspense } from "react"
 import { abs } from "@/lib/seo"
@@ -14,7 +16,7 @@ import { SITE } from "@/lib/site"
 import { ScrollThread } from "@/components/ScrollThread"
 
 export default async function SiteLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const [universes, content] = await Promise.all([getUniverseCards(), getSiteContent()])
+  const [universes, content, promo] = await Promise.all([getUniverseCards(), getSiteContent(), getPromoBanner()])
   return (
     <>
       {/* full page load: flag the intro before the page paints. First visit: the whole loader; afterwards
@@ -62,6 +64,7 @@ export default async function SiteLayout({ children }: Readonly<{ children: Reac
       ]} />
       <CartProvider>
       <SavedProvider>
+        {promo && <PromoBanner messages={promo.messages} endsAt={promo.endsAt} />}
         <Navbar universes={universes} shops={content.shops} />
         <main>{children}</main>
         <Footer content={content.footer} shops={content.shops} social={content.social} />
@@ -70,6 +73,7 @@ export default async function SiteLayout({ children }: Readonly<{ children: Reac
         <ScrollThread />
         <RevealOnScroll />
         <Intro />
+        <PromoPopup />
         <InstallApp />
       </SavedProvider>
       </CartProvider>

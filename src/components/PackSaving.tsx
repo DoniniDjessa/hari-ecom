@@ -44,7 +44,6 @@ export function PackSaving({ value, price, large = false }: { value: number; pri
   }, [shown, saving])
 
   if (saving <= 0 || value <= 0) return null
-  const pct = Math.round((saving / value) * 100)
   const share = (price / value) * 100
 
   return (
@@ -63,7 +62,7 @@ export function PackSaving({ value, price, large = false }: { value: number; pri
       {/* the products' value; the pack price fills it, the rest is what the client keeps */}
       <div className={styles.bar} aria-hidden style={{ ["--share" as string]: `${share}%` }}>
         <span className={styles.paid} />
-        <span className={styles.kept}><em>-{pct} %</em></span>
+        <span className={styles.kept} />
       </div>
 
       <p className={styles.saved}>

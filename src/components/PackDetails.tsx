@@ -83,7 +83,10 @@ export function PackDetails({ pack: p, onClose }: { pack: SitePack; onClose: () 
 
           <div className={styles.footer}>
             <p className={styles.price}>
-              <strong><Price amount={p.price} /></strong>
+              <span className={styles.priceRow}>
+                <strong><Price amount={p.price} /></strong>
+                {p.oldPrice && <s className={styles.old}><Price amount={p.oldPrice} /></s>}
+              </span>
               <Euro amount={p.price} />
             </p>
             <AddPackButton pack={p} className={styles.add} />

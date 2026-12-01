@@ -33,10 +33,11 @@ export function InstallApp() {
       if (now - Number(localStorage.getItem(SHOWN) || 0) < DAY) return
     } catch {}
 
-    // waits for the intro loader to lift, so the 4 s are really seen
+    // waits for the intro loader to lift (and the promo popup to close), so the 4 s are really seen
     let wait: ReturnType<typeof setTimeout> | undefined
     const open = () => {
-      if (document.documentElement.classList.contains("hari-intro")) { wait = setTimeout(open, 300); return }
+      const c = document.documentElement.classList
+      if (c.contains("hari-intro") || c.contains("hari-popup")) { wait = setTimeout(open, 300); return }
       try { localStorage.setItem(SHOWN, String(Date.now())) } catch {}
       setShow(true)
       hide.current = setTimeout(() => setShow(false), VISIBLE)

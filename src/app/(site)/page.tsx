@@ -1,15 +1,16 @@
+import { Fragment, type ReactNode } from "react"
 import Link from "next/link"
 import Image from "next/image"
-import { getProducts, getUniverseCards, withPhotosFirst } from "@/lib/catalog"
+import { getProducts, getPromoBanner, getUniverseCards, withPhotosFirst } from "@/lib/catalog"
+import { PromoBanner } from "@/components/PromoBanner"
 import { getSiteContent } from "@/lib/backoffice"
-import { getPacks } from "@/lib/packs"
+import { getHomePacks, getPacks } from "@/lib/packs"
 import { isSiteImage, type Show } from "@/lib/content"
 import { SITE, whatsappLink } from "@/lib/site"
 import { toCard, type SiteProduct } from "@/lib/types"
 import { ProductCard } from "@/components/ProductCard"
 import { ShowcaseCard } from "@/components/ShowcaseCard"
-import { PackCard } from "@/components/PackCard"
-import { PacksRing } from "@/components/PacksRing"
+import { HomePacks } from "@/components/HomePacks"
 import { Spotlight } from "@/components/Spotlight"
 import { Testimonials } from "@/components/Testimonials"
 import { ShopsMap } from "@/components/ShopsMap"
@@ -63,7 +64,8 @@ function Row({ script, title, text, products, href, showcase }: { script: string
 }
 
 export default async function Home() {
-  const [products, universes, content, packs] = await Promise.all([getProducts(), getUniverseCards(), getSiteContent(), getPacks()])
+  const [products, universes, content, packs, homePacks, promo] = await Promise.all([getProducts(), getUniverseCards(), getSiteContent(), getPacks(), getHomePacks(3), getPromoBanner()])
+  const packCount = packs.length
   const all = withPhotosFirst(products)
   const pick = (f: (p: SiteProduct) => boolean, n = 8) => all.filter(f).slice(0, n)
 
@@ -98,161 +100,211 @@ export default async function Home() {
         script: true,
       }]
 
-  return (
-    <>
-      <HeroCarousel slides={slides} />
-
-      {/* --- PACKS --- */}
-      {packs.length > 0 && (
-        <section className={`${styles.packs} reveal`} data-station="Packs">
-          <div className="container">
-            <div className="section-head">
-              <div>
-                <span className="script text-gold">{content.packs.eyebrow}</span>
-                <h2 className="section-title">{content.packs.title}</h2>
-                <p>{content.packs.text}</p>
+  // the sections of the page, in order (show: false when it has nothing to show). While a promotion with a banner
+  // runs, its band comes after every three sections shown: seen all along the page, without being after each one.
+  const sections: { show: boolean; node: ReactNode }[] = [
+    { show: true, node: (
+      <>
+        <HeroCarousel slides={slides} />
+      </>
+    ) },
+    { show: homePacks.length > 0, node: (
+      <>
+        {/* --- PACKS --- */}
+        {homePacks.length > 0 && (
+          <section className={`${styles.packs} reveal`} data-station="Packs">
+            <div className="container">
+              <div className="section-head">
+                <div>
+                  <span className="script text-gold">{content.packs.eyebrow}</span>
+                  <h2 className="section-title">{content.packs.title}</h2>
+                  <p>{content.packs.text}</p>
+                </div>
+                <Link href="/packs" className="link-more">Tous les packs <ArrowIcon size={16} /></Link>
               </div>
-              <Link href="/packs" className="link-more">Tous les packs <ArrowIcon size={16} /></Link>
+              {/* 3 packs (starred in the web app, else the first ones): picture and price; a click shows what is inside */}
+              <HomePacks packs={homePacks} />
+              {/* the way to every pack, big and gold, under them */}
+              <div className={styles.packsCta}>
+                <Link href="/packs" className={`btn btn-real-gold ${styles.packsBtn}`}>
+                  {packCount > 3 ? `Voir nos ${packCount} packs` : "Voir nos packs"} <ArrowIcon size={18} />
+                </Link>
+              </div>
             </div>
-            {packs.length >= 3 ? (
-              // the packs on a turning 3D ring (8 at most)
-              <PacksRing packs={packs.slice(0, 8)} />
-            ) : (
-              <div className={`${styles.packGrid} stagger`}>
-                {packs.map((p) => <PackCard key={p.id} pack={p} list={false} />)}
+          </section>
+        )}
+      </>
+    ) },
+    { show: spotlight.length > 0, node: (
+      <>
+        <Spotlight products={spotlight} />
+      </>
+    ) },
+    { show: true, node: (
+      <>
+        {/* --- UNIVERSES --- */}
+        <section id="univers" className={styles.universes} data-station="Univers">
+          <div className={`${styles.universesHead} reveal`}>
+            <div>
+              <span className="script text-gold">À chacun son rituel</span>
+              <h2 className="section-title">Nos univers.</h2>
+            </div>
+            <p>Choisissez un univers pour découvrir ses soins.</p>
+          </div>
+          <UniverseTiles universes={universes} />
+        </section>
+      </>
+    ) },
+    { show: bestsellers.length > 0, node: (
+      <>
+        <Row script="Elles les adorent" title="Meilleures ventes." text="Ce que nos clientes rachètent, encore et encore." products={bestsellers} href="/boutique?tri=ventes" showcase />
+      </>
+    ) },
+    { show: true, node: (
+      <>
+        {/* --- ABOUT: editorial split, sticky visual + statement revealed while scrolling --- */}
+        <section className={`${styles.about} reveal`} data-station="Qui sommes-nous">
+          <span className={styles.aboutMark} aria-hidden="true">HARI</span>
+          <div className={styles.aboutGrid}>
+            <div className={styles.aboutVisual}>
+              <div className={`${styles.aboutPhoto} ${isSiteImage(about.image) ? styles.aboutCover : ""}`}>
+                {isSiteImage(about.image) ? (
+                  <Image src={about.image} alt={about.title} fill sizes="(max-width: 1000px) 100vw, 45vw" className="img-reveal" />
+                ) : (
+                  <Image src="/haristore.png" alt={SITE.fullName} width={520} height={400} className="img-reveal" />
+                )}
               </div>
-            )}
-            {/* the way to every pack, big and gold, under the ring */}
-            <div className={styles.packsCta}>
-              <Link href="/packs" className={`btn btn-real-gold ${styles.packsBtn}`}>
-                Voir nos {packs.length} packs <ArrowIcon size={18} />
-              </Link>
+              <div className={styles.aboutBadge}>
+                <strong className="text-gold">{SITE.fullName}</strong>
+                <span>Abidjan ( Cocody · Yopougon )</span>
+              </div>
+            </div>
+            <div className={styles.aboutBody}>
+              <span className="script text-gold">{about.eyebrow}</span>
+              <h2 className={styles.aboutTitle}>{about.title}</h2>
+              <ScrollText className={styles.aboutText} text={about.text} />
+              <ul className={`${styles.aboutValues} stagger`}>
+                {VALUES.map((v, i) => (
+                  <li key={v}>
+                    <span className={styles.aboutCheck}><CheckIcon size={16} /></span>
+                    <span className={styles.aboutValue}>{v}</span>
+                    <small>{String(i + 1).padStart(2, "0")}</small>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         </section>
-      )}
-
-      <Spotlight products={spotlight} />
-
-      {/* --- UNIVERSES --- */}
-      <section id="univers" className={styles.universes} data-station="Univers">
-        <div className={`${styles.universesHead} reveal`}>
-          <div>
-            <span className="script text-gold">À chacun son rituel</span>
-            <h2 className="section-title">Nos univers.</h2>
-          </div>
-          <p>Choisissez un univers pour découvrir ses soins.</p>
-        </div>
-        <UniverseTiles universes={universes} />
-      </section>
-
-      <Row script="Elles les adorent" title="Meilleures ventes." text="Ce que nos clientes rachètent, encore et encore." products={bestsellers} href="/boutique?tri=ventes" showcase />
-
-      {/* --- ABOUT: editorial split, sticky visual + statement revealed while scrolling --- */}
-      <section className={`${styles.about} reveal`} data-station="Qui sommes-nous">
-        <span className={styles.aboutMark} aria-hidden="true">HARI</span>
-        <div className={styles.aboutGrid}>
-          <div className={styles.aboutVisual}>
-            <div className={`${styles.aboutPhoto} ${isSiteImage(about.image) ? styles.aboutCover : ""}`}>
-              {isSiteImage(about.image) ? (
-                <Image src={about.image} alt={about.title} fill sizes="(max-width: 1000px) 100vw, 45vw" className="img-reveal" />
-              ) : (
-                <Image src="/haristore.png" alt={SITE.fullName} width={520} height={400} className="img-reveal" />
-              )}
+      </>
+    ) },
+    { show: news.length > 0, node: (
+      <>
+        <Row script="Tout juste arrivés" title="Nouveautés." text="Les derniers arrivés en boutique." products={news} href="/boutique?tri=nouveautes" />
+      </>
+    ) },
+    { show: favourites.length > 0, node: (
+      <>
+        <Row script="La sélection de nos conseillères" title="Nos coups de cœur." text="Les soins que nos conseillères recommandent le plus souvent." products={favourites} href="/boutique" />
+      </>
+    ) },
+    { show: true, node: (
+      <>
+        {/* --- WHY US: sticky intro + cards that stack on top of each other while scrolling --- */}
+        <section className={styles.why} data-station="Nos atouts">
+          <div className={styles.whyGrid}>
+            <div className={styles.whyIntro}>
+              <span className="script text-gold">Nos atouts</span>
+              <h2 className={styles.whyTitle}>Pourquoi Hari Store ?</h2>
+              <p className={styles.whyLead}>{WHY.length} raisons de nous confier le soin de votre peau.</p>
+              <Link href="/boutique" className="btn btn-dark">Découvrir la boutique <ArrowIcon size={18} /></Link>
             </div>
-            <div className={styles.aboutBadge}>
-              <strong className="text-gold">{SITE.fullName}</strong>
-              <span>Abidjan ( Cocody · Yopougon )</span>
-            </div>
-          </div>
-          <div className={styles.aboutBody}>
-            <span className="script text-gold">{about.eyebrow}</span>
-            <h2 className={styles.aboutTitle}>{about.title}</h2>
-            <ScrollText className={styles.aboutText} text={about.text} />
-            <ul className={`${styles.aboutValues} stagger`}>
-              {VALUES.map((v, i) => (
-                <li key={v}>
-                  <span className={styles.aboutCheck}><CheckIcon size={16} /></span>
-                  <span className={styles.aboutValue}>{v}</span>
-                  <small>{String(i + 1).padStart(2, "0")}</small>
+            <ol className={styles.whyStack}>
+              {WHY.map((w, i) => (
+                <li key={w.title} className={`${styles.whyCard} ${i % 2 ? styles.whyLight : ""}`} style={{ ["--i" as string]: i }}>
+                  <span className={styles.whyNum} aria-hidden="true">{initials(w.title)}</span>
+                  <span className={styles.whyIcon}><w.icon size={26} /></span>
+                  <div className={styles.whyText}>
+                    <h3>{w.title}</h3>
+                    <p>{w.text}</p>
+                  </div>
+                  <span className={styles.whyCount}>{i + 1} / {WHY.length}</span>
                 </li>
               ))}
-            </ul>
+            </ol>
           </div>
-        </div>
-      </section>
-
-      <Row script="Tout juste arrivés" title="Nouveautés." text="Les derniers arrivés en boutique." products={news} href="/boutique?tri=nouveautes" />
-      <Row script="La sélection de nos conseillères" title="Nos coups de cœur." text="Les soins que nos conseillères recommandent le plus souvent." products={favourites} href="/boutique" />
-
-      {/* --- WHY US: sticky intro + cards that stack on top of each other while scrolling --- */}
-      <section className={styles.why} data-station="Nos atouts">
-        <div className={styles.whyGrid}>
-          <div className={styles.whyIntro}>
-            <span className="script text-gold">Nos atouts</span>
-            <h2 className={styles.whyTitle}>Pourquoi Hari Store ?</h2>
-            <p className={styles.whyLead}>{WHY.length} raisons de nous confier le soin de votre peau.</p>
-            <Link href="/boutique" className="btn btn-dark">Découvrir la boutique <ArrowIcon size={18} /></Link>
+        </section>
+      </>
+    ) },
+    { show: true, node: (
+      <>
+        {/* --- FAQ --- */}
+        <section className="section-gray reveal" data-station="Questions">
+          <div className="container">
+            <Faq />
           </div>
-          <ol className={styles.whyStack}>
-            {WHY.map((w, i) => (
-              <li key={w.title} className={`${styles.whyCard} ${i % 2 ? styles.whyLight : ""}`} style={{ ["--i" as string]: i }}>
-                <span className={styles.whyNum} aria-hidden="true">{initials(w.title)}</span>
-                <span className={styles.whyIcon}><w.icon size={26} /></span>
-                <div className={styles.whyText}>
-                  <h3>{w.title}</h3>
-                  <p>{w.text}</p>
-                </div>
-                <span className={styles.whyCount}>{i + 1} / {WHY.length}</span>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-
-      {/* --- FAQ --- */}
-      <section className="section-gray reveal" data-station="Questions">
-        <div className="container">
-          <Faq />
-        </div>
-      </section>
-
-      {/* --- ADVICE --- */}
-      <section className={`${styles.advice} reveal`} data-station="Conseil">
-        <div className={`container ${styles.adviceInner}`}>
-          <div>
-            <p className={`script text-gold ${styles.adviceEyebrow}`}>{advice.eyebrow}</p>
-            <h2>{advice.title}</h2>
-            <p>{advice.text}</p>
-          </div>
-          {SITE.whatsapp ? (
-            <a href={whatsappLink(`Bonjour ${SITE.name}, j'aimerais un conseil pour ma peau.`)} target="_blank" rel="noopener" className={`btn btn-real-gold ${styles.adviceCta}`}>
-              Demander conseil <ArrowIcon size={18} />
-            </a>
-          ) : (
-            <Link href="/boutique" className={`btn btn-real-gold ${styles.adviceCta}`}>Voir les soins <ArrowIcon size={18} /></Link>
-          )}
-        </div>
-      </section>
-
-      {/* --- REVIEWS: right above the footer --- */}
-      <WhatsAppChannel url={content.social.whatsappChannel} />
-      <Testimonials items={content.testimonials} />
-
-      {/* --- OUR SHOPS, right above the footer: a simple Google map (Backoffice › Nos boutiques) --- */}
-      {content.shops.length > 0 && <section className="section reveal" data-station="Nos boutiques">
-        <div className="container">
-          <div className="section-head">
+        </section>
+      </>
+    ) },
+    { show: true, node: (
+      <>
+        {/* --- ADVICE --- */}
+        <section className={`${styles.advice} reveal`} data-station="Conseil">
+          <div className={`container ${styles.adviceInner}`}>
             <div>
-              <span className="script text-gold">Venez nous voir</span>
-              <h2 className="section-title">Nos boutiques.</h2>
-              <p>Nos adresses à Abidjan, pour voir, sentir et essayer avant d&apos;acheter.</p>
+              <p className={`script text-gold ${styles.adviceEyebrow}`}>{advice.eyebrow}</p>
+              <h2>{advice.title}</h2>
+              <p>{advice.text}</p>
             </div>
+            {SITE.whatsapp ? (
+              <a href={whatsappLink(`Bonjour ${SITE.name}, j'aimerais un conseil pour ma peau.`)} target="_blank" rel="noopener" className={`btn btn-real-gold ${styles.adviceCta}`}>
+                Demander conseil <ArrowIcon size={18} />
+              </a>
+            ) : (
+              <Link href="/boutique" className={`btn btn-real-gold ${styles.adviceCta}`}>Voir les soins <ArrowIcon size={18} /></Link>
+            )}
           </div>
-          <ShopsMap shops={content.shops} />
-        </div>
-      </section>}
+        </section>
+      </>
+    ) },
+    { show: !!content.social.whatsappChannel, node: (
+      <>
+        {/* --- REVIEWS: right above the footer --- */}
+        <WhatsAppChannel url={content.social.whatsappChannel} />
+      </>
+    ) },
+    { show: content.testimonials.length > 0, node: (
+      <>
+        <Testimonials items={content.testimonials} />
+      </>
+    ) },
+    { show: content.shops.length > 0, node: (
+      <>
+        {/* --- OUR SHOPS, right above the footer: a simple Google map (Backoffice › Nos boutiques) --- */}
+        {content.shops.length > 0 && <section className="section reveal" data-station="Nos boutiques">
+          <div className="container">
+            <div className="section-head">
+              <div>
+                <span className="script text-gold">Venez nous voir</span>
+                <h2 className="section-title">Nos boutiques.</h2>
+                <p>Nos adresses à Abidjan, pour voir, sentir et essayer avant d&apos;acheter.</p>
+              </div>
+            </div>
+            <ShopsMap shops={content.shops} />
+          </div>
+        </section>}
+      </>
+    ) },
+  ]
+  const visible = sections.filter((x) => x.show)
+
+  return (
+    <>
+      {visible.map((x, i) => (
+        <Fragment key={i}>
+          {x.node}
+          {promo && i % 3 === 2 && i < visible.length - 1 && <PromoBanner messages={promo.messages} endsAt={promo.endsAt} inline />}
+        </Fragment>
+      ))}
     </>
   )
 }

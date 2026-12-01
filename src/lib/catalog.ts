@@ -79,13 +79,24 @@ export const getProducts = cache(async (): Promise<SiteProduct[]> => {
   })
 })
 
-/** Flash sales not over yet (web app › Paramètres › Ventes flash), kept 5 min (refreshed by the web app) */
-const cachedFlashSales = unstable_cache(async (): Promise<{ startsAt: string; endsAt: string; items: { id: string; price: number }[] }[]> => {
-  const { data, error } = await db()
-    .from("hari-flash-sales")
-    .select("starts_at, ends_at, items:hari-flash-sale-items(product_id, flash_price)" as string)
-    .eq("active", true)
-    .gt("ends_at", new Date().toISOString())
+type FlashSale = {
+  startsAt: string
+  endsAt: string
+  /** the scrolling banner's messages while it runs (one per line) */
+  banner: string
+  items: { id: string; price: number }[]
+  packs: { id: string; price: number }[]
+}
+
+/** Flash sales not over yet (web app › Paramètres › Ventes flash, products and packs), kept 5 min (refreshed
+ *  by the web app) */
+const cachedFlashSales = unstable_cache(async (): Promise<FlashSale[]> => {
+  const query = (select: string) => db().from("hari-flash-sales").select(select).eq("active", true).gt("ends_at", new Date().toISOString())
+  let { data, error } = await query("starts_at, ends_at, banner, items:hari-flash-sale-items(product_id, flash_price), packs:hari-flash-sale-packs(pack_id, flash_price)")
+  // before haritest/database/add-promotions-packs.sql: products only
+  if (error && /flash-sale-packs|banner|relationship|schema cache/i.test(error.message)) {
+    ({ data, error } = await query("starts_at, ends_at, items:hari-flash-sale-items(product_id, flash_price)"))
+  }
   if (error) {
     if (!/flash|schema cache|does not exist/i.test(error.message)) console.error("Ventes flash:", error.message)
     return []
@@ -93,22 +104,46 @@ const cachedFlashSales = unstable_cache(async (): Promise<{ startsAt: string; en
   return ((data ?? []) as unknown as Row[]).map((s) => ({
     startsAt: s.starts_at,
     endsAt: s.ends_at,
+    banner: typeof s.banner === "string" ? s.banner : "",
     items: ((s.items ?? []) as Row[]).map((i) => ({ id: i.product_id, price: Number(i.flash_price) })),
+    packs: ((s.packs ?? []) as Row[]).map((i) => ({ id: i.pack_id, price: Number(i.flash_price) })),
   }))
-}, ["site-flash-sales"], { revalidate: 300, tags: ["products"] })
+}, ["site-flash-sales-v2"], { revalidate: 300, tags: ["products", "packs"] })
 
-/** Flash price of each product right now (the lowest when two sales overlap) */
-export async function flashPrices(): Promise<Map<string, { price: number; endsAt: string }>> {
+/** The flash sales running right now */
+async function runningSales() {
   const now = Date.now()
+  return (await cachedFlashSales()).filter((s) => new Date(s.startsAt).getTime() <= now && new Date(s.endsAt).getTime() > now)
+}
+
+/** Lowest price of each id among the running sales, with the end of that sale */
+function lowest(sales: FlashSale[], of: (s: FlashSale) => { id: string; price: number }[]) {
   const map = new Map<string, { price: number; endsAt: string }>()
-  for (const s of await cachedFlashSales()) {
-    if (new Date(s.startsAt).getTime() > now || new Date(s.endsAt).getTime() <= now) continue
-    for (const i of s.items) {
+  for (const s of sales) {
+    for (const i of of(s)) {
       const current = map.get(i.id)
       if (i.price >= 0 && (!current || i.price < current.price)) map.set(i.id, { price: i.price, endsAt: s.endsAt })
     }
   }
   return map
+}
+
+/** Flash price of each product right now (the lowest when two sales overlap) */
+export async function flashPrices(): Promise<Map<string, { price: number; endsAt: string }>> {
+  return lowest(await runningSales(), (s) => s.items)
+}
+
+/** Promo price of each pack right now (the lowest when two sales overlap) */
+export async function packFlashPrices(): Promise<Map<string, { price: number; endsAt: string }>> {
+  return lowest(await runningSales(), (s) => s.packs)
+}
+
+/** The messages of the promotion banner (top of every page) while a sale with a banner runs, and its end */
+export async function getPromoBanner(): Promise<{ messages: string[]; endsAt: string } | null> {
+  const sales = (await runningSales()).filter((s) => s.banner.trim())
+  if (!sales.length) return null
+  const messages = [...new Set(sales.flatMap((s) => s.banner.split("\n").map((l) => l.trim()).filter(Boolean)))].slice(0, 12)
+  return messages.length ? { messages, endsAt: sales.map((s) => s.endsAt).sort()[0] } : null
 }
 
 const cachedProducts = unstable_cache(async (): Promise<SiteProduct[]> => {

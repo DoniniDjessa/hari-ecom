@@ -55,3 +55,5 @@
   .layout { grid-template-columns: 1fr; gap: 28px; padding-bottom: 72px; }
   .gallery { position: static; }
 }
+.oldPrice { font-size: 1.05rem; font-weight: 600; color: var(--text-muted); text-decoration-thickness: 1.5px; }
+.countdown { display: inline-block; margin-top: 8px; font-size: 0.85rem; font-weight: 700; color: var(--gold-ink); }

@@ -76,8 +76,8 @@ function Card({ p, i }: { p: SpotlightProduct; i: number }) {
         {p.pitch && <p className={styles.pitch}>{p.pitch}</p>}
         <div className={styles.foot}>
           <strong className={styles.price}>
-            <Price amount={p.price} />
             {p.oldPrice && <s className={styles.oldPrice}><Price amount={p.oldPrice} /></s>}
+            <Price amount={p.price} />
             <Euro amount={p.price} />
           </strong>
           <div className={styles.actions}>

@@ -1,0 +1,61 @@
+.bar {
+  position: relative;
+  z-index: 9991;
+  display: flex;
+  align-items: center;
+  height: var(--promo-bar, 38px);
+  overflow: hidden;
+  background: #141210;
+  color: #f4dc98;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-decoration: none;
+}
+/* soft fade on both edges */
+.bar::before, .bar::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  bottom: 0;
+  width: 40px;
+  pointer-events: none;
+}
+.bar::before { left: 0; background: linear-gradient(90deg, #141210, transparent); }
+.bar::after { right: 0; background: linear-gradient(-90deg, #141210, transparent); }
+
+/* two copies of the messages side by side: moving by one copy loops seamlessly */
+.track { display: flex; width: max-content; animation: scroll var(--duration, 30s) linear infinite; }
+.bar:hover .track, .bar:focus-visible .track { animation-play-state: paused; }
+.run { display: flex; margin: 0; padding: 0; list-style: none; }
+.run li { display: flex; align-items: center; padding-right: 44px; }
+.star {
+  margin-right: 14px;
+  background: var(--gold-metal);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-size: 0.9rem;
+}
+@keyframes scroll { to { transform: translateX(-50%); } }
+
+@media (max-width: 680px) { .bar { font-size: 0.74rem; } .run li { padding-right: 32px; } }
+
+/* reduced motion: still, the messages wrap on one line from the left */
+@media (prefers-reduced-motion: reduce) {
+  .track { animation: none; padding-left: 16px; }
+  .run[aria-hidden] { display: none; }
+}
+
+/* the band between sections of the home page (every three): taller, gold lines above and below, its own layer */
+.inline {
+  z-index: 1;
+  height: 52px;
+  font-size: 0.92rem;
+  border-top: 1px solid rgba(244, 220, 152, 0.45);
+  border-bottom: 1px solid rgba(244, 220, 152, 0.45);
+}
+@media (max-width: 680px) { .inline { height: 46px; font-size: 0.8rem; } }

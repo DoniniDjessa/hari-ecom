@@ -75,7 +75,14 @@ export interface SitePack {
   slug: string
   name: string
   description: string
+  /** what the client pays: the promo price while a promotion runs on the pack (web app › Ventes flash) */
   price: number
+  /** the pack's usual price, crossed out, while a promotion runs; null otherwise */
+  oldPrice: number | null
+  /** end of that promotion (ISO) */
+  promoEnds: string | null
+  /** chosen for the home page in the web app (Produits › Packs, the star) */
+  home: boolean
   /** what the products cost one by one */
   value: number
   saving: number

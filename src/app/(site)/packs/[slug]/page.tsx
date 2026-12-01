@@ -10,6 +10,7 @@ import { ChatIcon, ShieldIcon, TruckIcon } from "@/components/icons"
 import styles from "./pack.module.css"
 import { Euro } from "@/components/Euro"
 import { Price } from "@/components/Price"
+import { Countdown } from "@/components/Countdown"
 
 export const revalidate = 300
 
@@ -28,7 +29,6 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 export default async function PackPage({ params }: { params: Params }) {
   const p = await getPack((await params).slug)
   if (!p) notFound()
-  const pct = p.value > 0 && p.saving > 0 ? Math.round((p.saving / p.value) * 100) : 0
   const count = p.items.reduce((n, i) => n + i.quantity, 0)
 
   return (
@@ -41,7 +41,7 @@ export default async function PackPage({ params }: { params: Params }) {
         <div className={styles.gallery}>
           <div className={styles.photo}>
             <PackVisual pack={p} priority sizes="(max-width: 900px) 100vw, 620px" />
-            {pct > 0 && <span className={styles.saving}>-{pct} %</span>}
+            {p.oldPrice && <span className={styles.saving}>Promo</span>}
           </div>
         </div>
 
@@ -52,7 +52,9 @@ export default async function PackPage({ params }: { params: Params }) {
 
           <div className={styles.priceBox}>
             <strong><Price amount={p.price} /><Euro amount={p.price} /></strong>
+            {p.oldPrice && <s className={styles.oldPrice}><Price amount={p.oldPrice} /></s>}
           </div>
+          {p.promoEnds && <Countdown until={p.promoEnds} className={styles.countdown} />}
           {/* separately vs the pack, the value bar, what the client saves */}
           <PackSaving value={p.value} price={p.price} large />
 

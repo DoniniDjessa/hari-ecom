@@ -22,7 +22,6 @@ export function PackCard({ pack: p, list = true }: { pack: SitePack; list?: bool
   const [shown, setShown] = useState<string | null>(null)
   const [open, setOpen] = useState(false)
 
-  const pct = p.value > 0 && p.saving > 0 ? Math.round((p.saving / p.value) * 100) : 0
   const count = p.items.reduce((n, i) => n + i.quantity, 0)
   const item = p.items.find((i) => i.id === shown)
 
@@ -38,7 +37,8 @@ export function PackCard({ pack: p, list = true }: { pack: SitePack; list?: bool
             <PackVisual pack={p} sizes="(max-width: 700px) 100vw, 400px" />
           </span>
         )}
-        {pct > 0 && <span className={styles.saving}>-{pct} %<small><Price amount={p.saving} /> d&apos;économie</small></span>}
+        {/* no %: the saving in F (the prices are crossed out below) */}
+        {p.saving > 0 && <span className={styles.saving}>{p.oldPrice ? "Promo" : "Économie"}<small><Price amount={p.saving} /> en moins</small></span>}
         <span className={styles.count}>{count} articles</span>
         {item ? <span className={styles.shownName}>{item.quantity > 1 ? `${item.quantity} × ` : ""}{item.name}</span> : <SiteBadge label={p.badge} className={styles.badge} />}
       </Link>
@@ -85,7 +85,11 @@ export function PackCard({ pack: p, list = true }: { pack: SitePack; list?: bool
 
         <div className={styles.footer}>
           <p className={styles.price}>
-            <strong><Price amount={p.price} /></strong>
+            {/* the new price, the usual one crossed out next to it */}
+            <span className={styles.priceRow}>
+              <strong><Price amount={p.price} /></strong>
+              {p.oldPrice && <s><Price amount={p.oldPrice} /></s>}
+            </span>
             <Euro amount={p.price} />
           </p>
           <div className={styles.actions}>

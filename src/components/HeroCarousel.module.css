@@ -1,7 +1,7 @@
 .hero {
   --ease: cubic-bezier(0.77, 0, 0.18, 1);
   position: relative;
-  height: calc(100svh - var(--header-height));
+  height: calc(100svh - var(--header-height) - var(--promo-bar, 0px));
   min-height: 560px;
   max-height: 960px;
   overflow: hidden;
@@ -295,7 +295,7 @@
   height: auto;
   min-height: 0;
   aspect-ratio: 32 / 15;
-  max-height: calc(100svh - var(--header-height));
+  max-height: calc(100svh - var(--header-height) - var(--promo-bar, 0px));
   background: var(--panel-dark);
 }
 .posters .slide { background: var(--panel-dark); }

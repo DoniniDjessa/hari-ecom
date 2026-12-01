@@ -2,7 +2,7 @@ import "server-only"
 import { cache } from "react"
 import { unstable_cache } from "next/cache"
 import { db } from "./db"
-import { slugify } from "./catalog"
+import { packFlashPrices, slugify } from "./catalog"
 import type { SitePack } from "./types"
 
 // Packs created in the web app (Produits › Packs): only the ones shown on the site (active). A pack is
@@ -46,6 +46,9 @@ const cachedPacks = unstable_cache(async (): Promise<SitePack[]> => {
       description: r.description ?? "",
       badge: typeof r.badge === "string" ? r.badge.trim() : "",
       price,
+      oldPrice: null,
+      promoEnds: null,
+      home: !!r.home,
       value,
       saving: value > price ? value - price : 0,
       image: img(r.image_key),
@@ -58,15 +61,27 @@ const cachedPacks = unstable_cache(async (): Promise<SitePack[]> => {
     .sort((a, b) => Number(!!b.image) - Number(!!a.image))
 },["site-packs"], { revalidate: 300, tags: ["packs"] })
 
+/** The packs, with the promotions of the web app applied at each read (a promotion starts and ends on time) */
 export const getPacks = cache(async (): Promise<SitePack[]> => {
   try {
-    return await cachedPacks()
+    const [packs, promo] = await Promise.all([cachedPacks(), packFlashPrices()])
+    return packs.map((p) => {
+      const f = promo.get(p.id)
+      if (!f || f.price >= p.price) return p
+      return { ...p, price: f.price, oldPrice: p.price, promoEnds: f.endsAt, saving: p.value > f.price ? p.value - f.price : 0 }
+    })
   } catch (error) {
     // hari-packs missing (haritest/database/add-ecom-packs-site.sql not run yet) or database unreachable
     console.error("Packs:", error instanceof Error ? error.message : error)
     return []
   }
 })
+
+/** The packs of the home page: the ones starred in the web app first, completed with the others up to 3 */
+export async function getHomePacks(n = 3): Promise<SitePack[]> {
+  const packs = await getPacks()
+  return [...packs.filter((p) => p.home), ...packs.filter((p) => !p.home)].slice(0, n)
+}
 
 /** /packs/rituel-eclat-1a2b3c4d : the end of the address is the start of the pack's id */
 export async function getPack(slug: string) {

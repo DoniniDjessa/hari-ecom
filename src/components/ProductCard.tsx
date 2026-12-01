@@ -48,7 +48,8 @@ export function ProductCard({ product: p, priority, n = 0 }: { product: CardProd
         {p.inStock ? (
           (p.badge || discount(p) > 0) && (
             <div className={styles.badges}>
-              {discount(p) > 0 && <span className={styles.promo}>-{discount(p)} %</span>}
+              {/* no %: the usual price is crossed out next to the price */}
+              {discount(p) > 0 && <span className={styles.promo}>Promo</span>}
               <SiteBadge label={p.badge} />
             </div>
           )
@@ -80,8 +81,8 @@ export function ProductCard({ product: p, priority, n = 0 }: { product: CardProd
         <div className={styles.priceRow}>
           <div>
             <strong className={styles.price}>
-              <Price amount={p.price} />
               {p.oldPrice && <s className={styles.oldPrice}><Price amount={p.oldPrice} /></s>}
+              <Price amount={p.price} />
             </strong>
             <Euro amount={p.price} />
             {p.lot && <span className={styles.lot}>{p.lot.quantity} pour <Price amount={p.lot.price} /></span>}

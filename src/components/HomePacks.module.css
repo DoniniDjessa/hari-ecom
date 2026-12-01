@@ -1,0 +1,215 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: start;
+  gap: 24px;
+  margin: 0;
+  /* room for the middle card, raised above the row */
+  padding: 44px 0 0;
+  list-style: none;
+}
+.grid > li { display: flex; }
+/* the middle pack stands above the other two. `translate`, not `transform`: the section's entrance
+   animation (.reveal.active .stagger > *) resets `transform` on the grid's children */
+.featuredItem { position: relative; z-index: 1; translate: 0 -36px; }
+
+/* ---------- the card ---------- */
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 10px;
+  text-align: left;
+  color: var(--text-main);
+  font: inherit;
+  background: var(--surface);
+  border: 1px solid var(--card-border);
+  cursor: pointer;
+  transition: transform 0.5s var(--ease), box-shadow 0.5s ease, border-color 0.3s ease;
+}
+.card:hover { transform: translateY(-6px); border-color: var(--gold); box-shadow: 0 30px 60px rgba(0, 0, 0, 0.1); }
+.card:focus-visible { outline: 2px solid var(--gold-real); outline-offset: 3px; }
+.out { opacity: 0.7; }
+.out .photo { filter: grayscale(1); }
+
+/* the photo, in a frame inside the card */
+.media {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3.4;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 40%, var(--studio) 0%, var(--photo-bg) 70%);
+}
+.photo { position: absolute; inset: 0; transition: transform 0.9s var(--ease); }
+.card:hover .photo { transform: scale(1.05); }
+
+.badge { position: absolute; z-index: 2; top: 14px; right: 14px; }
+.promo {
+  position: absolute;
+  z-index: 2;
+  top: 14px;
+  right: 14px;
+  padding: 6px 10px;
+  background: #b4232a;
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ---------- text ---------- */
+.body { flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 18px 10px 8px; }
+.kicker { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-ink); }
+.name { font-family: var(--font-small-title); font-size: 1.35rem; font-weight: 400; line-height: 1.15; }
+
+/* the products inside: round thumbnails overlapping one another */
+.items { display: flex; padding-left: 8px; }
+.thumb {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  margin-left: -8px;
+  overflow: hidden;
+  border-radius: 50%;
+  border: 2px solid var(--surface);
+  background: radial-gradient(ellipse at 50% 40%, var(--studio) 0%, var(--photo-bg) 70%);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  transition: transform 0.35s var(--ease);
+}
+.thumb img { object-fit: contain; padding: 3px; }
+/* a product without its photo yet: only the mark, the brand's name would not fit */
+.thumb > [role="img"] > span { display: none; }
+.thumb > [role="img"] img { width: 70%; height: auto; padding: 0; }
+.card:hover .thumb:nth-child(2) { transform: translateX(3px); }
+.card:hover .thumb:nth-child(3) { transform: translateX(6px); }
+.card:hover .thumb:nth-child(4) { transform: translateX(9px); }
+.card:hover .thumb:nth-child(5) { transform: translateX(12px); }
+.more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--gold-soft);
+  color: var(--gold-ink);
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+/* the prices on one line (euros under them), then "Voir le pack" across the card */
+.foot {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--card-border);
+}
+.price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+/* the crossed-out price: its dark pill comes from the global s:has(> .amount) rule */
+.price s { font-size: 0.82rem; font-weight: 600; }
+.euro { flex-basis: 100%; margin-left: 0; font-size: 0.78rem; font-weight: 600; color: var(--text-muted); }
+.price strong { font-family: var(--font-price); font-size: 1.5rem; font-weight: 700; line-height: 1.1; }
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-shrink: 0;
+  padding: 10px 14px;
+  background: var(--ink);
+  color: var(--ink-contrast);
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: gap 0.3s var(--ease);
+}
+.card:hover .cta { gap: 10px; }
+
+/* ---------- the featured card (the middle one): dark, gold-lined, raised ---------- */
+.featured {
+  --surface: #12110e;
+  --card-border: rgba(217, 178, 92, 0.28);
+  color: #f5efe2;
+  background: #12110e;
+  border-color: var(--gold-real);
+  box-shadow: 0 30px 70px rgba(18, 17, 14, 0.28), 0 0 0 1px rgba(217, 178, 92, 0.25);
+}
+.featured::before {
+  content: '';
+  position: absolute;
+  z-index: 3;
+  top: -1px;
+  left: -1px;
+  right: -1px;
+  height: 3px;
+  background: var(--gold-metal);
+}
+.featured:hover { border-color: var(--gold-real); box-shadow: 0 40px 80px rgba(18, 17, 14, 0.35), 0 0 0 1px rgba(217, 178, 92, 0.4); }
+.featured .kicker { color: #e3c27a; }
+.featured .euro { color: rgba(245, 239, 226, 0.6); }
+.featured .price strong { color: #ead5a4; }
+.featured .cta { background: var(--gold-metal); background-size: 220% auto; color: #15130f; transition: gap 0.3s var(--ease), background-position 1s var(--ease); }
+.featured:hover .cta { background-position: 100% center; }
+.featured .more { background: rgba(217, 178, 92, 0.16); color: #e3c27a; }
+
+/* ---------- smaller screens ---------- */
+@media (max-width: 1000px) {
+  .grid { gap: 14px; }
+  .body { padding: 14px 4px 4px; }
+  .name { font-size: 1.15rem; }
+  .cta { font-size: 0.75rem; padding: 9px 11px; }
+}
+@media (max-width: 680px) {
+  .grid { grid-template-columns: 1fr; gap: 16px; padding-top: 0; }
+  /* one column: nothing to stand above, the featured card stays dark */
+  .featuredItem { translate: none; }
+  /* phones: a row — the picture on the left, the rest on the right */
+  .card { flex-direction: row; align-items: stretch; gap: 4px; padding: 8px; }
+  .media { width: 40%; flex-shrink: 0; aspect-ratio: 1; }
+  .body { gap: 7px; padding: 4px 4px 4px 10px; }
+  .kicker { font-size: 0.65rem; }
+  .name { font-size: 1.05rem; }
+  .thumb { width: 30px; height: 30px; margin-left: -7px; }
+  .foot { padding-top: 10px; }
+  .price strong { font-size: 1.2rem; }
+  .cta { padding: 8px 10px; font-size: 0.72rem; }
+  .promo, .badge { display: none; }
+}
+@media (max-width: 380px) { .cta { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .card, .photo, .thumb, .cta { transition: none; }
+}
+
+/* ---------- larger screens only (phones untouched): the middle pack laid over the two others ----------
+   The side packs step back (a little smaller, slid under its edges, a touch dimmer); the middle one, raised,
+   casts its shadow over them. `translate` / `scale`, not `transform` (see .featuredItem). */
+@media (min-width: 681px) {
+  .grid:has(.featuredItem) { grid-template-columns: 1fr 1.1fr 1fr; gap: 0; padding-top: 52px; }
+  .grid:has(.featuredItem) > li:not(.featuredItem) { position: relative; z-index: 0; scale: 0.9; transition: scale 0.5s var(--ease); }
+  .grid:has(.featuredItem) > li:first-child { translate: 44px 0; transform-origin: right center; }
+  .grid:has(.featuredItem) > li:last-child { translate: -44px 0; transform-origin: left center; }
+  .grid:has(.featuredItem) > li:not(.featuredItem) .card { filter: brightness(0.96); box-shadow: 0 16px 34px rgba(0, 0, 0, 0.08); }
+  .grid:has(.featuredItem) > li:not(.featuredItem):hover { scale: 0.93; }
+  .grid:has(.featuredItem) > li:not(.featuredItem):hover .card { filter: none; }
+  .featuredItem { z-index: 2; translate: 0 -44px; }
+  /* its shadow spills over the inner edges of the two others */
+  .featured, .featured:hover {
+    box-shadow:
+      0 46px 90px rgba(18, 17, 14, 0.38),
+      -30px 10px 40px -14px rgba(18, 17, 14, 0.45),
+      30px 10px 40px -14px rgba(18, 17, 14, 0.45),
+      0 0 0 1px rgba(217, 178, 92, 0.3);
+  }
+}
+/* the middle card covers the inner 44px of each side card: keep the text, the price and the left
+   card's badge clear of it (left card: its right side; right card: its left side) */
+@media (min-width: 681px) {
+  .grid:has(.featuredItem) > li:first-child .body { padding-right: 54px; }
+  .grid:has(.featuredItem) > li:first-child :is(.promo, .badge) { right: 58px; }
+  .grid:has(.featuredItem) > li:last-child .body { padding-left: 54px; }
+}
+@media (min-width: 681px) and (prefers-reduced-motion: reduce) {
+  .grid:has(.featuredItem) > li:not(.featuredItem) { transition: none; }
+}

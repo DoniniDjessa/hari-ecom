@@ -349,3 +349,27 @@ img { display: block; max-width: 100%; }
   white-space: nowrap;
   vertical-align: baseline;
 }
+
+/* Every crossed-out price (the usual price during a promotion, "acheté séparément"): white figures on a
+   small dark pill, readable on the light and dark themes. !important: it wins over each card's own colours. */
+s:has(> .amount) {
+  display: inline-flex;
+  align-items: baseline;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #15130f !important;
+  color: #fff !important;
+  text-decoration: line-through;
+  text-decoration-color: rgba(255, 255, 255, 0.85);
+  text-decoration-thickness: 1.5px;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+/* inside a price painted in gold (background-clip: text, transparent fill), the crossed price must get its own
+   solid white fill back, else it disappears */
+s:has(> .amount), s:has(> .amount) .amount, s:has(> .amount) .cur {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
+s:has(> .amount) { -webkit-background-clip: border-box !important; background-clip: border-box !important; }
+:root[data-theme='dark'] s:has(> .amount) { background: #3a352c !important; }

@@ -48,7 +48,8 @@ export function ShowcaseCard({ product: p, n = 0 }: { product: CardProduct; n?: 
 
       {(off > 0 || p.badge) && (
         <div className={styles.badges}>
-          {off > 0 && <span className={styles.promo}>-{off} %</span>}
+          {/* no %: the usual price is crossed out next to the price */}
+          {off > 0 && <span className={styles.promo}>Promo</span>}
           <SiteBadge label={p.badge} />
         </div>
       )}
@@ -65,8 +66,8 @@ export function ShowcaseCard({ product: p, n = 0 }: { product: CardProduct; n?: 
         {p.brand && <span className={styles.brand}>{p.brand}</span>}
         <h3 className={styles.name}><Link href={`/produit/${p.slug}`}>{p.name}</Link></h3>
         <p className={styles.price}>
-          <Price amount={p.price} />
           {p.oldPrice && <s><Price amount={p.oldPrice} /></s>}
+          <Price amount={p.price} />
           <Euro amount={p.price} />
         </p>
         {p.rating != null && <span className={styles.stars}><Stars rating={p.rating} reviews={p.reviews} size={15} /></span>}

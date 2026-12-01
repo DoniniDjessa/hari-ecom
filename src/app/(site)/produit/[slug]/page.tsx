@@ -5,7 +5,7 @@ import { getProduct, getProducts, related, slugify } from "@/lib/catalog"
 import { formatPrice, SITE, UNIVERSES } from "@/lib/site"
 import { abs, breadcrumbLd, NEEDS } from "@/lib/seo"
 import { JsonLd } from "@/components/JsonLd"
-import { toCard, discount, type SiteProduct } from "@/lib/types"
+import { toCard, type SiteProduct } from "@/lib/types"
 import { ProductVisual } from "@/components/ProductVisual"
 import { ProductCard } from "@/components/ProductCard"
 import { BuyBox } from "@/components/BuyBox"
@@ -183,13 +183,9 @@ export default async function ProductPage({ params }: { params: Params }) {
             </div>
 
             <p className={styles.price}>
+              {/* promotion: the usual price crossed out next to the new one (no %) */}
+              {p.oldPrice && <s className={styles.oldPrice}><Price amount={p.oldPrice} /></s>}
               <Price amount={p.price} />
-              {p.oldPrice && (
-                <>
-                  <s className={styles.oldPrice}><Price amount={p.oldPrice} /></s>
-                  <span className={styles.off}>-{discount(p)} %</span>
-                </>
-              )}
               <Euro amount={p.price} />
             </p>
             {p.promoEnds && <Countdown until={p.promoEnds} className={styles.countdown} />}

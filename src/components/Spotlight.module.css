@@ -215,4 +215,7 @@
   .product { animation: none; }
 }
 
-.oldPrice { display: block; margin-top: 2px; font-size: 0.8rem; font-weight: 600; color: rgba(244, 239, 229, 0.5); }
+.oldPrice { display: block; margin-bottom: 4px; width: fit-content; font-size: 0.8rem; font-weight: 600; color: rgba(244, 239, 229, 0.5); }
+/* the crossed price on this dark section: white on a light translucent pill (the dark one of globals.css would
+   melt into the background) */
+.foot .price .oldPrice.oldPrice { background: rgba(255, 255, 255, 0.14) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22); }

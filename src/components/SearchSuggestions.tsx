@@ -59,8 +59,8 @@ export function SearchSuggestions({ query, onPick, compact }: { query: string; o
                       <span>{p.brand}{p.form ? ` · ${p.form}` : ""}</span>
                     </span>
                     <span className={styles.price}>
-                      <Price amount={p.price} />
                       {p.oldPrice && <s><Price amount={p.oldPrice} /></s>}
+                      <Price amount={p.price} />
                     </span>
                   </Link>
                 </li>
