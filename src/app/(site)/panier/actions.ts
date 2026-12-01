@@ -21,7 +21,8 @@ export type OrderInput = {
 }
 
 type Row = Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
-type Item = { kind: "product" | "pack"; id: string; code?: string; name: string; quantity: number; unitPrice: number; total: number; detail?: string }
+/** promo: sold at its promotion price (web app › Ventes flash): such an order is paid online only */
+type Item = { kind: "product" | "pack"; id: string; code?: string; name: string; quantity: number; unitPrice: number; total: number; detail?: string; promo?: boolean }
 
 // orders per address, kept in memory: 5 in 10 minutes at most
 const recent = new Map<string, number[]>()
@@ -86,6 +87,7 @@ export async function placeOrder(input: OrderInput): Promise<
       const unit = Math.min(usual, packFlash.get(p.id)?.price ?? usual)
       items.push({
         kind: "pack", id: p.id, name: `Pack ${p.name}`, quantity: l.quantity, unitPrice: unit, total: unit * l.quantity,
+        ...(unit < usual ? { promo: true } : {}),
         detail: parts.map((i) => `${Number(i.quantity) > 1 ? `${i.quantity} × ` : ""}${i.product.name}`).join(", "),
       })
     } else {
@@ -96,11 +98,17 @@ export async function placeOrder(input: OrderInput): Promise<
       }
       const usual = Number(p.price) || 0
       const unit = Math.min(usual, flash.get(p.id)?.price ?? usual)
-      items.push({ kind: "product", id: p.id, code: p.code, name: p.name, quantity: l.quantity, unitPrice: unit, total: unit * l.quantity })
+      items.push({ kind: "product", id: p.id, code: p.code, name: p.name, quantity: l.quantity, unitPrice: unit, total: unit * l.quantity,
+        ...(unit < usual ? { promo: true } : {}) })
     }
   }
   if (unavailable.length) {
     return { ok: false, error: `Plus disponible en quantité suffisante : ${unavailable.join(", ")}. Retirez-le ou réduisez la quantité.` }
+  }
+
+  // the promotion prices are for orders paid online: paying at the door is not offered with them
+  if (!wave && items.some((i) => i.promo)) {
+    return { ok: false, error: "Votre panier contient des articles en promotion : ils se paient en ligne avec Wave. Choisissez « Payer maintenant avec Wave »." }
   }
 
   const total = items.reduce((n, i) => n + i.total, 0)
@@ -133,4 +141,13 @@ export async function placeOrder(input: OrderInput): Promise<
   }
 
   return { ok: true, id: data.id, number: data.number, total }
+}
+
+/** The cart lines ("<product id>" or "pack:<id>") sold at a promotion price right now: the checkout then
+ *  offers only the online payment (placeOrder refuses paying at the door for them anyway) */
+export async function promoLines(ids: string[]): Promise<string[]> {
+  const list = (Array.isArray(ids) ? ids : []).map(String).slice(0, 60)
+  if (!list.length) return []
+  const [flash, packFlash] = await Promise.all([flashPrices(), packFlashPrices()])
+  return list.filter((id) => id.startsWith("pack:") ? packFlash.has(id.slice(5)) : flash.has(id))
 }

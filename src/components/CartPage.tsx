@@ -4,7 +4,7 @@ import { track } from "@/lib/track"
 import { useEffect, useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
-import { placeOrder } from "@/app/(site)/panier/actions"
+import { placeOrder, promoLines } from "@/app/(site)/panier/actions"
 import { SITE, WAVE_FEE_PERCENT, waveAmount, waveFee, whatsappLink } from "@/lib/site"
 import { useCart } from "./CartProvider"
 import { ProductVisual } from "./ProductVisual"
@@ -38,6 +38,18 @@ export function CartPage({ gold }: { gold: { mode: "amount" | "purchases"; perTh
   // the order just sent (the cart is emptied): for the points and the WhatsApp summary
   const [sent, setSent] = useState<{ total: number; summary: string } | null>(null)
   const [payment, setPayment] = useState<"livraison" | "wave">("livraison")
+  // the cart lines at a promotion price right now (asked to the site: the prices in the browser may be old).
+  // With one of them, the order is paid online: "Payer à la livraison" is greyed out and Wave is picked.
+  const [promoIds, setPromoIds] = useState<string[]>([])
+  const lineIds = lines.map((l) => l.id).join(",")
+  useEffect(() => {
+    if (!lineIds) return setPromoIds([])
+    let live = true
+    promoLines(lineIds.split(",")).then((ids) => live && setPromoIds(ids)).catch(() => {})
+    return () => { live = false }
+  }, [lineIds])
+  const promo = promoIds.length > 0
+  useEffect(() => { if (promo) setPayment("wave") }, [promo])
   // an order to pay with Wave (kept in this browser: the client comes back from the Wave app to this page)
   const [waveOrder, setWaveOrder] = useState<WaveOrder | null>(null)
   useEffect(() => setWaveOrder(readWaveOrder()), [])
@@ -71,7 +83,7 @@ export function CartPage({ gold }: { gold: { mode: "amount" | "purchases"; perTh
     clear()
     window.scrollTo({ top: 0 })
     if (payment === "wave") {
-      const w: WaveOrder = { orderId: result.id, number: result.number, total: result.total, phone: info.phone, step: "pay" }
+      const w: WaveOrder = { orderId: result.id, number: result.number, total: result.total, phone: info.phone, step: "pay", promo }
       saveWaveOrder(w)
       setWaveOrder(w)
       return
@@ -151,6 +163,7 @@ export function CartPage({ gold }: { gold: { mode: "amount" | "purchases"; perTh
               <div className={styles.lineInfo}>
                 {l.brand && <span className={styles.brand}>{l.brand}</span>}
                 <Link href={l.href ?? `/produit/${l.slug}`} className={styles.name}>{l.name}</Link>
+                {promoIds.includes(l.id) && <span className={styles.promoTag}>Promo · paiement en ligne</span>}
                 {l.detail && <span className={styles.unit}>{l.detail}</span>}
                 <span className={styles.unit}><Price amount={l.price} /></span>
                 <div className={styles.lineActions}>
@@ -188,11 +201,12 @@ export function CartPage({ gold }: { gold: { mode: "amount" | "purchases"; perTh
           </div>
           <fieldset className={styles.payments}>
             <legend>Paiement</legend>
-            <label className={`${styles.payOption} ${payment === "livraison" ? styles.payActive : ""}`}>
-              <input type="radio" name="payment" checked={payment === "livraison"} onChange={() => setPayment("livraison")} />
+            <label className={`${styles.payOption} ${payment === "livraison" ? styles.payActive : ""} ${promo ? styles.payOff : ""}`}>
+              <input type="radio" name="payment" checked={payment === "livraison"} disabled={promo} onChange={() => setPayment("livraison")} />
               <span>
                 <strong>Payer à la livraison</strong>
                 <small>Espèces ou Mobile Money, à la réception</small>
+                {promo && <em className={styles.payNote}>Ne concerne pas les articles en promotion : ils se paient en ligne.</em>}
               </span>
             </label>
             <label className={`${styles.payOption} ${payment === "wave" ? styles.payActive : ""}`}>
@@ -203,6 +217,21 @@ export function CartPage({ gold }: { gold: { mode: "amount" | "purchases"; perTh
               </span>
               <Image src="/wave.jpg" alt="Wave" width={34} height={34} className={styles.payLogo} unoptimized />
             </label>
+            {/* the delivery fees, paid at the door whatever the payment */}
+            <div className={styles.delivery}>
+              <strong>Frais de livraison</strong>
+              <ul>
+                <li><span>Abidjan</span><span>1 500, 2 000 ou 2 500 F selon la zone</span></li>
+                <li><span>Expédition (intérieur du pays)</span><span>3 000 F</span></li>
+              </ul>
+              <p>
+                Vous êtes hors de Côte d&apos;Ivoire ? Pas de paiement en ligne :{" "}
+                {SITE.whatsapp
+                  ? <a href={whatsappLink("Bonjour Hari Store, je suis hors de Côte d'Ivoire et je souhaite commander.")} target="_blank" rel="noopener">contactez-nous sur WhatsApp</a>
+                  : "contactez-nous"}{" "}
+                pour le paiement et la livraison.
+              </p>
+            </div>
           </fieldset>
           {error && <p className={styles.error}>{error}</p>}
           <button type="submit" className="btn btn-dark" disabled={sending}>

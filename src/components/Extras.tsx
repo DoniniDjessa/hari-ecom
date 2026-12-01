@@ -39,9 +39,10 @@ export function WhatsAppWidget() {
       <Link href="/panier" className={`${styles.widget} ${styles.cartWidget}`} aria-label={`Voir le panier : ${count} article${count > 1 ? "s" : ""}`}>
         <span className={styles.iconWrapper}>
           <BagIcon size={24} />
+          {/* the word, always shown: not everyone reads the bag as a cart */}
+          <span className={styles.cartWord}>Panier</span>
           <span key={count} className={styles.cartCount}>{count > 99 ? "99+" : count}</span>
         </span>
-        <span className={styles.label}>Voir mon panier</span>
       </Link>
     )
   }

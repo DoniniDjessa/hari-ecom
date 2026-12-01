@@ -19,12 +19,14 @@ export type WavePaymentState = {
   /** pending: not checked yet; paid: the shop found the money; livraison: switched to paying at the door */
   payment: "pending" | "paid" | "livraison"
   cancelled: boolean
+  /** articles at a promotion price: paying at the door is not offered */
+  promo: boolean
 }
 
 async function loadOrder(orderId: string): Promise<Row | null> {
   if (!uuid.test(orderId)) return null
   const { data } = await db().from("hari-web-orders")
-    .select("id, number, customer_name, total, status, payment_method, payment_status").eq("id", orderId).maybeSingle()
+    .select("id, number, customer_name, total, items, status, payment_method, payment_status").eq("id", orderId).maybeSingle()
   return data
 }
 
@@ -45,11 +47,15 @@ async function submitOrder(order: Row, how: string) {
   }).then(({ error: e }) => e && console.error("Notification de commande:", e.message))
 }
 
+/** An order with articles at a promotion price: paid online only (actions.ts › placeOrder) */
+const hasPromo = (o: Row) => Array.isArray(o.items) && o.items.some((i: Row) => i?.promo)
+
 const stateOf = (o: Row): WavePaymentState => ({
   number: o.number,
   total: Number(o.total) || 0,
   payment: o.payment_method !== "wave" ? "livraison" : o.payment_status === "paid" ? "paid" : "pending",
   cancelled: o.status === "cancelled",
+  promo: hasPromo(o),
 })
 
 /** "Payer avec Wave": records the attempt, gives back the Wave link with the amount */
@@ -100,10 +106,11 @@ export async function getWavePayment(orderId: string): Promise<WavePaymentState 
   return order ? stateOf(order) : null
 }
 
-/** The client gives up Wave: they will pay at the door, as usual */
-export async function payAtDeliveryInstead(orderId: string): Promise<{ ok: boolean }> {
+/** The client gives up Wave: they will pay at the door, as usual. Not for an order with promotions */
+export async function payAtDeliveryInstead(orderId: string): Promise<{ ok: boolean; promo?: boolean }> {
   const order = await loadOrder(orderId)
   if (!order || order.payment_method !== "wave" || order.payment_status === "paid") return { ok: false }
+  if (hasPromo(order)) return { ok: false, promo: true }
   const { error } = await db().from("hari-web-orders")
     .update({ payment_method: "livraison", payment_status: "none", updated_at: new Date().toISOString() })
     .eq("id", order.id).neq("payment_status", "paid")

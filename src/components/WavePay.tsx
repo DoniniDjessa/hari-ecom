@@ -29,6 +29,8 @@ export type WaveOrder = {
   phone: string
   attemptId?: string
   step: "pay" | "back" | "checking" | "paid" | "livraison" | "cancelled"
+  /** articles at a promotion price: paid online only, "Je préfère payer à la livraison" is not offered */
+  promo?: boolean
 }
 
 export const saveWaveOrder = (o: WaveOrder | null) => {
@@ -71,6 +73,7 @@ export function WavePay({ initial, onClose }: { initial: WaveOrder; onClose: () 
     const refresh = async () => {
       const s = await getWavePayment(o.orderId).catch(() => null)
       if (!live || !s) return
+      if (s.promo && !o.promo) update({ promo: true })
       if (s.cancelled) update({ step: "cancelled" })
       else if (s.payment === "paid") update({ step: "paid" })
       else if (s.payment === "livraison") update({ step: "livraison" })
@@ -110,10 +113,13 @@ export function WavePay({ initial, onClose }: { initial: WaveOrder; onClose: () 
   const atDelivery = async () => {
     if (busy || !confirm("Payer à la livraison plutôt qu'avec Wave ?\nSi Wave vous a déjà débité, ne changez rien : attendez notre vérification.")) return
     setBusy(true)
-    const r = await payAtDeliveryInstead(o.orderId).catch(() => ({ ok: false }))
+    const r: { ok: boolean; promo?: boolean } = await payAtDeliveryInstead(o.orderId).catch(() => ({ ok: false }))
     setBusy(false)
     if (r.ok) update({ step: "livraison" })
-    else setError("Le changement n'a pas pu être fait. Contactez-nous sur WhatsApp.")
+    else if (r.promo) {
+      update({ promo: true })
+      setError("Les articles en promotion se paient en ligne : le paiement à la livraison n'est pas possible pour cette commande.")
+    } else setError("Le changement n'a pas pu être fait. Contactez-nous sur WhatsApp.")
   }
 
   // what the client pays in Wave: the articles + 1 % (o.total stays the articles' total)
@@ -225,7 +231,7 @@ export function WavePay({ initial, onClose }: { initial: WaveOrder; onClose: () 
             Non, réessayer le paiement
           </button>
         </div>
-        <button type="button" className={styles.link} disabled={busy} onClick={atDelivery}>Je préfère payer à la livraison</button>
+        {!o.promo && <button type="button" className={styles.link} disabled={busy} onClick={atDelivery}>Je préfère payer à la livraison</button>}
       </div>
     )
   }
@@ -261,7 +267,7 @@ export function WavePay({ initial, onClose }: { initial: WaveOrder; onClose: () 
         </ol>
       </div>
 
-      <button type="button" className={styles.link} disabled={busy} onClick={atDelivery}>Je préfère payer à la livraison</button>
+      {!o.promo && <button type="button" className={styles.link} disabled={busy} onClick={atDelivery}>Je préfère payer à la livraison</button>}
     </div>
   )
 }

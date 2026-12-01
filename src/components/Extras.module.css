@@ -38,11 +38,17 @@
 /* the cart in place of WhatsApp: real gold, the counter in a black pill */
 .cartWidget .iconWrapper {
   position: relative;
+  /* a pill: the bag, then the word "Panier" (always shown, phones too) */
+  width: auto;
+  gap: 8px;
+  padding: 0 22px 0 16px;
+  border-radius: 980px;
   background: var(--gold-metal);
   background-size: 220% auto;
   color: #15130f;
   animation: cartIn 0.5s var(--ease);
 }
+.cartWord { font-size: 0.95rem; font-weight: 800; letter-spacing: 0.01em; }
 .cartCount {
   position: absolute;
   top: -4px;
