@@ -213,3 +213,21 @@
 @media (min-width: 681px) and (prefers-reduced-motion: reduce) {
   .grid:has(.featuredItem) > li:not(.featuredItem) { transition: none; }
 }
+/* pointing at a side pack makes it the big one: it grows, comes forward and rises; the middle one steps back
+   into its place. Mouse only (hover: hover), so a tap on a phone or tablet does not leave a card stuck big */
+@media (min-width: 681px) and (hover: hover) {
+  .grid:has(.featuredItem) > li { transition: scale 0.5s var(--ease), translate 0.5s var(--ease); }
+  .grid:has(.featuredItem) > li:not(.featuredItem):hover { z-index: 3; scale: 1.1; }
+  .grid:has(.featuredItem) > li:first-child:hover { translate: 44px -44px; }
+  .grid:has(.featuredItem) > li:last-child:hover { translate: -44px -44px; }
+  .grid:has(.featuredItem) > li:not(.featuredItem):hover .card { box-shadow: 0 46px 90px rgba(18, 17, 14, 0.3); }
+  .grid:has(> li:not(.featuredItem):hover) > .featuredItem { z-index: 1; scale: 0.9; translate: 0 0; }
+  /* in front, nothing covers its inner edge any more: its text takes back the room kept for the overlap */
+  .grid:has(.featuredItem) > li:not(.featuredItem) .body { transition: padding 0.5s var(--ease); }
+  .grid:has(.featuredItem) > li:first-child:hover .body { padding-right: 10px; }
+  .grid:has(.featuredItem) > li:last-child:hover .body { padding-left: 10px; }
+  .grid:has(.featuredItem) > li:first-child:hover :is(.promo, .badge) { right: 14px; }
+}
+@media (min-width: 681px) and (hover: hover) and (prefers-reduced-motion: reduce) {
+  .grid:has(.featuredItem) > li, .grid:has(.featuredItem) > li .body { transition: none; }
+}
