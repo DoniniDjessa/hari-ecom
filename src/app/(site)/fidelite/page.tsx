@@ -5,7 +5,7 @@ import { formatPrice } from "@/lib/site"
 import { LoyaltyCheck } from "@/components/LoyaltyCheck"
 import styles from "./fidelite.module.css"
 
-export const revalidate = 300
+export const revalidate = 900 // 15 min: real changes are pushed at once by the web app (api/revalidate)
 
 export const metadata: Metadata = {
   title: "Hari Gold : le programme de fidélité",

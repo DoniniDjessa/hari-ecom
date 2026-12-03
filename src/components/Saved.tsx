@@ -92,15 +92,15 @@ export const useRecent = () => {
 }
 
 /** The light catalogue, shared by the components of the page (null while loading). Loaded again when it is
- *  more than 2 minutes old: a tab (or the installed app) left open finds the products added since. */
-const FRESH_MS = 2 * 60_000
+ *  more than 15 minutes old: a tab (or the installed app) left open finds the products added since. */
+const FRESH_MS = 15 * 60_000 // ~650 KB each time: not more often (Vercel transfer)
 let catalog: Promise<CardProduct[]> | null = null
 let loadedAt = 0
 export function loadCatalog() {
   if (!catalog || Date.now() - loadedAt > FRESH_MS) {
     loadedAt = Date.now()
     const previous = catalog
-    catalog = fetch("/api/catalog", { cache: "no-cache" })
+    catalog = fetch("/api/catalog")
       .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
       .catch(() => { loadedAt = 0; return previous ?? [] }) // offline: the last list rather than nothing
   }

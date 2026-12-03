@@ -12,7 +12,7 @@ import { Euro } from "@/components/Euro"
 import { Price } from "@/components/Price"
 import { Countdown } from "@/components/Countdown"
 
-export const revalidate = 300
+export const revalidate = 900 // 15 min: real changes are pushed at once by the web app (api/revalidate)
 
 type Params = Promise<{ slug: string }>
 
@@ -66,7 +66,7 @@ export default async function PackPage({ params }: { params: Params }) {
           <ul className={styles.items}>
             {p.items.map((i) => (
               <li key={i.id}>
-                <Link href={`/produit/${i.slug}`} className={styles.item}>
+                <Link prefetch={false} href={`/produit/${i.slug}`} className={styles.item}>
                   <span className={styles.thumb}><ProductVisual src={i.image} alt={i.name} sizes="80px" /></span>
                   <span className={styles.itemText}>
                     {i.brand && <small>{i.brand}</small>}

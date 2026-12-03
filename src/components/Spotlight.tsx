@@ -63,7 +63,7 @@ function Card({ p, i }: { p: SpotlightProduct; i: number }) {
       <span className={styles.num} aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
       <SiteBadge label={p.badge} className={styles.badge} />
 
-      <Link href={`/produit/${p.slug}`} className={styles.stage} aria-label={p.name}>
+      <Link prefetch={false} href={`/produit/${p.slug}`} className={styles.stage} aria-label={p.name}>
         <span className={styles.pedestal} aria-hidden="true" />
         <span className={styles.product}>
           <ProductVisual src={p.image} alt={p.name} brand={p.brand} sizes="(max-width: 900px) 80vw, 380px" />
@@ -72,7 +72,7 @@ function Card({ p, i }: { p: SpotlightProduct; i: number }) {
 
       <div className={styles.body}>
         {p.brand && <span className={`script text-gold ${styles.brand}`}>{p.brand}</span>}
-        <h3><Link href={`/produit/${p.slug}`}>{p.name}</Link></h3>
+        <h3><Link prefetch={false} href={`/produit/${p.slug}`}>{p.name}</Link></h3>
         {p.pitch && <p className={styles.pitch}>{p.pitch}</p>}
         <div className={styles.foot}>
           <strong className={styles.price}>
@@ -81,7 +81,7 @@ function Card({ p, i }: { p: SpotlightProduct; i: number }) {
             <Euro amount={p.price} />
           </strong>
           <div className={styles.actions}>
-            <Link href={`/produit/${p.slug}`} className={styles.more}>Découvrir <ArrowIcon size={15} /></Link>
+            <Link prefetch={false} href={`/produit/${p.slug}`} className={styles.more}>Découvrir <ArrowIcon size={15} /></Link>
             {p.inStock && (
               <button type="button" className={`${styles.add} ${added ? styles.added : ""}`} onClick={() => { add(p); setAdded(true) }} aria-label={`Ajouter ${p.name} au panier`}>
                 {added ? <CheckIcon size={17} /> : <PlusIcon size={17} />}

@@ -31,7 +31,7 @@ export const getLoyaltyRules = unstable_cache(async (): Promise<LoyaltyRules> =>
     rewardValue: n(v.rewardValue, 5000),
     minPurchase: n(v.minPurchase, 0, -1),
   }
-}, ["site-loyalty"], { revalidate: 300, tags: ["site-content"] })
+}, ["site-loyalty"], { revalidate: 900, tags: ["site-content"] })
 
 /** Points earned by one purchase of this amount */
 export const pointsFor = (amount: number, r: LoyaltyRules) =>

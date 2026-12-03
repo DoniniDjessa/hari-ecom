@@ -63,7 +63,7 @@ export function PackDetails({ pack: p, onClose }: { pack: SitePack; onClose: () 
           <ul className={styles.items}>
             {p.items.map((i) => (
               <li key={i.id}>
-                <Link href={`/produit/${i.slug}`} className={styles.item} onClick={onClose}>
+                <Link prefetch={false} href={`/produit/${i.slug}`} className={styles.item} onClick={onClose}>
                   <span className={styles.thumb}><ProductVisual src={i.image} alt="" brand={i.brand} sizes="64px" /></span>
                   <span className={styles.itemText}>
                     {i.brand && <small>{i.brand}</small>}
@@ -91,7 +91,7 @@ export function PackDetails({ pack: p, onClose }: { pack: SitePack; onClose: () 
             </p>
             <AddPackButton pack={p} className={styles.add} />
           </div>
-          <Link href={`/packs/${p.slug}`} className={`link-more ${styles.more}`} onClick={onClose}>
+          <Link prefetch={false} href={`/packs/${p.slug}`} className={`link-more ${styles.more}`} onClick={onClose}>
             Voir la page du pack <ArrowIcon size={16} />
           </Link>
         </div>

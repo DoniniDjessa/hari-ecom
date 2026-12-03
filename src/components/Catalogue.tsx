@@ -1,10 +1,11 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
+import { Suspense, useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
+import { useSearchParams } from "next/navigation"
 import type { CardProduct } from "@/lib/types"
-import { formatPrice, UNIVERSES } from "@/lib/site"
+import { formatPrice, UNIVERSES, universeBySlug } from "@/lib/site"
 import { ProductCard } from "./ProductCard"
 import { StarIcon, CloseIcon, FilterIcon, SearchIcon } from "./icons"
 import { indexProducts, searchProducts } from "@/lib/search"
@@ -71,15 +72,37 @@ function passes(p: CardProduct, f: Filters, except?: ListKey | "price" | "rating
   return true
 }
 
-export function Catalogue({ products, universes = [], initial }: {
+type Wanted = { universe: string; q: string; sort: string }
+
+/** Reads ?univers= / ?q= / ?tri= in the browser, so /boutique stays a static page kept in the CDN (reading
+ *  them on the server rendered the whole catalogue again at each visit). Only this tiny part waits for the
+ *  address (its own Suspense): the products are in the page's HTML as before. The address the catalogue
+ *  writes itself (`written`) is not read back, or typing a search would lose its trailing space. */
+function AddressParams({ written, onChange }: { written: React.RefObject<string>; onChange: (w: Wanted) => void }) {
+  const params = useSearchParams()
+  const key = params.toString()
+  const first = useRef(true)
+  useEffect(() => {
+    // always the first time: the catalogue waits for it before writing the address
+    if (!first.current && key === written.current) return
+    first.current = false
+    onChange({ universe: universeBySlug(params.get("univers") ?? "")?.name ?? "", q: params.get("q") ?? "", sort: params.get("tri") ?? "" })
+  }, [key]) // eslint-disable-line react-hooks/exhaustive-deps
+  return null
+}
+
+export function Catalogue({ products, universes = [], initial = { universe: "", q: "", sort: "" } }: {
   products: CardProduct[]
   /** each universe's round image from the backoffice (hero) */
   universes?: { name: string; image: string | null }[]
-  initial: { universe: string; q: string; sort: string }
+  /** the filters to open on (the address's, read in the browser by AddressParams) */
+  initial?: Wanted
 }) {
   const [universe, setUniverse] = useState(initial.universe)
   const [q, setQ] = useState(initial.q)
   const [sort, setSort] = useState(initial.sort)
+  // the query string the catalogue last wrote in the address
+  const written = useRef<string>("")
   const [filters, setFilters] = useState<Filters>(NO_FILTERS)
   const [shown, setShown] = useState(PAGE)
   const [panel, setPanel] = useState(false)
@@ -90,24 +113,29 @@ export function Catalogue({ products, universes = [], initial }: {
   const [expanded, setExpanded] = useState<string[]>([])
   const toggleGroup = (id: string) => setOpenGroups((g) => (g.includes(id) ? g.filter((x) => x !== id) : [...g, id]))
 
-  // the links of the menu land here with ?univers= / ?q= : follow them when the page is reused
-  useEffect(() => {
-    setUniverse(initial.universe)
-    setQ(initial.q)
-    setSort(initial.sort)
-  }, [initial.universe, initial.q, initial.sort])
+  // the links of the menu land here with ?univers= / ?q= / ?tri= (also when the page is reused): AddressParams
+  // false until the address was read: writing it before would wipe the ?univers= it came with
+  const [addressRead, setAddressRead] = useState(false)
+  const follow = (w: Wanted) => {
+    setUniverse(w.universe)
+    setQ(w.q)
+    setSort(w.sort)
+    setAddressRead(true)
+  }
 
   // the address follows the universe, the search and the sort (shareable, back button)
   useEffect(() => {
+    if (!addressRead) return
     const u = UNIVERSES.find((x) => x.name === universe)?.slug
     const p = new URLSearchParams()
     if (u) p.set("univers", u)
     if (q.trim()) p.set("q", q.trim())
     if (sort) p.set("tri", sort)
+    written.current = p.toString()
     const url = `/boutique${p.size ? `?${p}` : ""}`
     if (url !== window.location.pathname + window.location.search) window.history.replaceState(null, "", url)
     setShown(PAGE)
-  }, [universe, q, sort])
+  }, [universe, q, sort, addressRead])
   useEffect(() => setShown(PAGE), [filters])
 
   useEffect(() => {
@@ -216,6 +244,7 @@ export function Catalogue({ products, universes = [], initial }: {
 
   return (
     <div className={styles.page}>
+      <Suspense fallback={null}><AddressParams written={written} onChange={follow} /></Suspense>
       {/* hero (like the first universe tile): black and gold, text on the left, the universe's image on the
           right; the image changes with the tab */}
       <section className={styles.hero}>

@@ -7,13 +7,14 @@ import { revalidatePath, revalidateTag } from "next/cache"
 // database webhooks (payload { table: "hari-stock", … }) as a safety net for every stock change.
 // Header x-revalidate-secret = REVALIDATE_SECRET.
 const TAGS = ["products", "packs", "site-content"] as const
+// Database webhooks fire once PER ROW: a sale (hari-stock), a flash sale of 900 products (its items) or a
+// bulk product edit would refresh the whole site hundreds of times (Vercel ISR writes / CPU). Only the tables
+// changed rarely, one row at a time, still refresh it; everything else is told by the web app once per action
+// (lib/notify-site.ts). Stock is never pushed: the catalogue catches up within 15 min and an order re-checks
+// the stock anyway (panier/actions.ts).
 const BY_TABLE: Record<string, (typeof TAGS)[number][]> = {
-  "hari-products": ["products", "packs"],
-  "hari-stock": ["products", "packs"],
   "hari-flash-sales": ["products", "packs"],
-  "hari-flash-sale-items": ["products", "packs"],
   "hari-packs": ["packs"],
-  "hari-pack-items": ["packs"],
   "hari-site-settings": ["site-content"],
 }
 
@@ -27,6 +28,8 @@ export async function POST(request: Request) {
   const body = (await request.json().catch(() => ({}))) as { tags?: unknown; table?: unknown }
   const asked = Array.isArray(body.tags) ? body.tags : typeof body.table === "string" ? BY_TABLE[body.table] ?? [] : []
   const tags = TAGS.filter((t) => asked.includes(t))
+  // a webhook of a table left out above: answered OK (no retry from Supabase), nothing refreshed
+  if (!tags.length && typeof body.table === "string") return NextResponse.json({ ok: true, ignored: body.table })
   if (!tags.length) return NextResponse.json({ error: "Rien à rafraîchir" }, { status: 400 })
 
   for (const t of tags) revalidateTag(t, { expire: 0 })

@@ -5,7 +5,7 @@ import { breadcrumbLd } from "@/lib/seo"
 import { JsonLd } from "@/components/JsonLd"
 import styles from "./marques.module.css"
 
-export const revalidate = 300
+export const revalidate = 900 // 15 min: real changes are pushed at once by the web app (api/revalidate)
 
 export const metadata: Metadata = {
   title: "Toutes nos marques de cosmétiques",

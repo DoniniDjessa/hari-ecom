@@ -27,7 +27,7 @@ export function PackCard({ pack: p, list = true }: { pack: SitePack; list?: bool
 
   return (
     <article className={`${styles.card} ${!p.inStock ? styles.out : ""}`}>
-      <Link href={`/packs/${p.slug}`} className={styles.media} aria-label={p.name} data-pack-photo>
+      <Link prefetch={false} href={`/packs/${p.slug}`} className={styles.media} aria-label={p.name} data-pack-photo>
         {item ? (
           <span key={item.id} className={styles.shown}>
             <ProductVisual src={item.image} alt={item.name} brand={item.brand} sizes="(max-width: 700px) 100vw, 400px" />
@@ -70,7 +70,7 @@ export function PackCard({ pack: p, list = true }: { pack: SitePack; list?: bool
           )}
         </ul>
         <span className={`script text-gold ${styles.kicker}`}>Le pack</span>
-        <h3><Link href={`/packs/${p.slug}`}>{p.name}</Link></h3>
+        <h3><Link prefetch={false} href={`/packs/${p.slug}`}>{p.name}</Link></h3>
         {list ? (
           <ul className={styles.items}>
             {p.items.slice(0, 4).map((i) => (

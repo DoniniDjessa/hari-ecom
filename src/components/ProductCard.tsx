@@ -40,7 +40,7 @@ export function ProductCard({ product: p, priority, n = 0 }: { product: CardProd
   return (
     <article className={`${styles.card} ${!p.inStock ? styles.out : ""}`} style={{ ["--n" as string]: n % 8 }}>
       <div className={styles.media}>
-        <Link href={`/produit/${p.slug}`} className={styles.photo} aria-label={p.name}>
+        <Link prefetch={false} href={`/produit/${p.slug}`} className={styles.photo} aria-label={p.name}>
           <ProductVisual src={p.image} alt={p.name} brand={p.brand} sizes="(max-width: 600px) 50vw, (max-width: 1100px) 33vw, 300px" priority={priority} />
         </Link>
 
@@ -76,7 +76,7 @@ export function ProductCard({ product: p, priority, n = 0 }: { product: CardProd
             {meta.slice(p.brand ? 1 : 0).map((m) => <span key={m}>{m}</span>)}
           </p>
         )}
-        <h3 className={styles.name}><Link href={`/produit/${p.slug}`}>{p.name}</Link></h3>
+        <h3 className={styles.name}><Link prefetch={false} href={`/produit/${p.slug}`}>{p.name}</Link></h3>
         {p.rating != null && <Stars rating={p.rating} reviews={p.reviews} />}
         <div className={styles.priceRow}>
           <div>
@@ -87,7 +87,7 @@ export function ProductCard({ product: p, priority, n = 0 }: { product: CardProd
             <Euro amount={p.price} />
             {p.lot && <span className={styles.lot}>{p.lot.quantity} pour <Price amount={p.lot.price} /></span>}
           </div>
-          <Link href={`/produit/${p.slug}`} className={styles.view} aria-label={`Voir ${p.name}`}>
+          <Link prefetch={false} href={`/produit/${p.slug}`} className={styles.view} aria-label={`Voir ${p.name}`}>
             <ArrowIcon size={16} />
           </Link>
         </div>

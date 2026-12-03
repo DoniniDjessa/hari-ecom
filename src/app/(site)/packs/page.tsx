@@ -5,7 +5,7 @@ import { getSiteContent } from "@/lib/backoffice"
 import { PackCard } from "@/components/PackCard"
 import styles from "./packs.module.css"
 
-export const revalidate = 300
+export const revalidate = 900 // 15 min: real changes are pushed at once by the web app (api/revalidate)
 export const metadata: Metadata = { title: "Nos packs" }
 
 export default async function Packs() {

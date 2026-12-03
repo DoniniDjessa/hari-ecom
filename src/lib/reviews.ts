@@ -40,7 +40,7 @@ export const reviewStats = unstable_cache(async (): Promise<Record<string, Stats
     s.count++
   }
   return out
-}, ["site-review-stats"], { revalidate: 300, tags: ["reviews"] })
+}, ["site-review-stats"], { revalidate: 900, tags: ["reviews"] })
 
 /** the latest published reviews of a product */
 export const productReviews = unstable_cache(async (productId: string): Promise<Review[]> => {
@@ -53,4 +53,4 @@ export const productReviews = unstable_cache(async (productId: string): Promise<
     return []
   }
   return (data ?? []).map((r) => ({ id: r.id, rating: Number(r.rating), author: r.author ?? "", comment: r.comment ?? "", createdAt: r.created_at }))
-}, ["site-product-reviews"], { revalidate: 300, tags: ["reviews"] })
+}, ["site-product-reviews"], { revalidate: 900, tags: ["reviews"] })

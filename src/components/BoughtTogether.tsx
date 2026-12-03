@@ -42,7 +42,7 @@ export function BoughtTogether({ product, others }: { product: CardProduct; othe
               />
               <span className={styles.thumb}>{p.image && <Image src={p.image} alt="" fill sizes="96px" />}</span>
               <span className={styles.name}>
-                {i === 0 ? <strong>Ce produit</strong> : <Link href={`/produit/${p.slug}`}>{p.name}</Link>}
+                {i === 0 ? <strong>Ce produit</strong> : <Link prefetch={false} href={`/produit/${p.slug}`}>{p.name}</Link>}
                 <span><Price amount={p.price} /></span>
               </span>
             </label>

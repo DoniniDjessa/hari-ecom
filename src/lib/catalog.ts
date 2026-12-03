@@ -108,7 +108,7 @@ const cachedFlashSales = unstable_cache(async (): Promise<FlashSale[]> => {
     items: ((s.items ?? []) as Row[]).map((i) => ({ id: i.product_id, price: Number(i.flash_price) })),
     packs: ((s.packs ?? []) as Row[]).map((i) => ({ id: i.pack_id, price: Number(i.flash_price) })),
   }))
-}, ["site-flash-sales-v2"], { revalidate: 300, tags: ["products", "packs"] })
+}, ["site-flash-sales-v2"], { revalidate: 900, tags: ["products", "packs"] })
 
 /** The flash sales running right now */
 async function runningSales() {
@@ -162,7 +162,7 @@ const cachedProducts = unstable_cache(async (): Promise<SiteProduct[]> => {
     return []
   }
   return (data as Row[]).map(toSiteProduct)
-}, ["site-products-v4"], { revalidate: 300, tags: ["products"] }) // v4: stock left
+}, ["site-products-v4"], { revalidate: 900, tags: ["products"] }) // v4: stock left
 
 export async function getProduct(slug: string) {
   const code = codeFromSlug(slug)

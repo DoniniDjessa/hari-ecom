@@ -50,7 +50,7 @@ export function SearchSuggestions({ query, onPick, compact }: { query: string; o
             <ul className={styles.products}>
               {products.map((p) => (
                 <li key={p.id}>
-                  <Link href={`/produit/${p.slug}`} onClick={onPick} className={styles.product} role="option" aria-selected={false}>
+                  <Link prefetch={false} href={`/produit/${p.slug}`} onClick={onPick} className={styles.product} role="option" aria-selected={false}>
                     <span className={styles.thumb}>
                       {p.image ? <Image src={p.image} alt="" fill sizes="56px" /> : <span>{p.brand.slice(0, 1)}</span>}
                     </span>

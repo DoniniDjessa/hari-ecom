@@ -21,7 +21,7 @@ import { Faq, ScrollText } from "@/components/HomeSections"
 import { ArrowIcon, ChatIcon, CheckIcon, ShieldIcon, TruckIcon, WalletIcon } from "@/components/icons"
 import styles from "./home.module.css"
 
-export const revalidate = 300
+export const revalidate = 900 // 15 min: real changes are pushed at once by the web app (api/revalidate)
 
 const WHY = [
   { icon: ShieldIcon, title: "Authenticité garantie", text: "Chaque soin vient de nos boutiques de Yopougon et Cocody, où il est choisi et contrôlé. Nous ne vendons que ce que nous connaissons." },

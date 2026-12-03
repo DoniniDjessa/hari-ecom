@@ -42,7 +42,7 @@ export function ShowcaseCard({ product: p, n = 0 }: { product: CardProduct; n?: 
   const off = discount(p)
   return (
     <article className={`${styles.card} ${!p.inStock ? styles.out : ""}`} style={{ ["--n" as string]: n % 8 }}>
-      <Link href={`/produit/${p.slug}`} className={styles.media} aria-label={p.name}>
+      <Link prefetch={false} href={`/produit/${p.slug}`} className={styles.media} aria-label={p.name}>
         <ProductVisual src={p.image} alt={p.name} brand={p.brand} sizes="(max-width: 600px) 50vw, (max-width: 1100px) 33vw, 300px" />
       </Link>
 
@@ -64,7 +64,7 @@ export function ShowcaseCard({ product: p, n = 0 }: { product: CardProduct; n?: 
 
       <div className={styles.body}>
         {p.brand && <span className={styles.brand}>{p.brand}</span>}
-        <h3 className={styles.name}><Link href={`/produit/${p.slug}`}>{p.name}</Link></h3>
+        <h3 className={styles.name}><Link prefetch={false} href={`/produit/${p.slug}`}>{p.name}</Link></h3>
         <p className={styles.price}>
           {p.oldPrice && <s><Price amount={p.oldPrice} /></s>}
           <Price amount={p.price} />

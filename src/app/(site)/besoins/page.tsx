@@ -6,7 +6,7 @@ import { JsonLd } from "@/components/JsonLd"
 import { ArrowIcon } from "@/components/icons"
 import styles from "./besoins.module.css"
 
-export const revalidate = 300
+export const revalidate = 900 // 15 min: real changes are pushed at once by the web app (api/revalidate)
 
 export const metadata: Metadata = {
   title: "Soins par besoin : éclat, taches, hydratation, acné…",

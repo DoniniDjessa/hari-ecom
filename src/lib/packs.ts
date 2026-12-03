@@ -59,7 +59,7 @@ const cachedPacks = unstable_cache(async (): Promise<SitePack[]> => {
     // the packs with their own photo first (newest first among them), then the others: the home ring shows
     // the first 8, so they open on a pack's photo rather than on a product's
     .sort((a, b) => Number(!!b.image) - Number(!!a.image))
-},["site-packs"], { revalidate: 300, tags: ["packs"] })
+},["site-packs"], { revalidate: 900, tags: ["packs"] })
 
 /** The packs, with the promotions of the web app applied at each read (a promotion starts and ends on time) */
 export const getPacks = cache(async (): Promise<SitePack[]> => {

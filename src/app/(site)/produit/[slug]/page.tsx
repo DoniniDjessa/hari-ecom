@@ -23,7 +23,7 @@ import styles from "./product.module.css"
 import { Euro } from "@/components/Euro"
 import { Price } from "@/components/Price"
 
-export const revalidate = 300
+export const revalidate = 900 // 15 min: real changes are pushed at once by the web app (api/revalidate)
 
 type Params = Promise<{ slug: string }>
 

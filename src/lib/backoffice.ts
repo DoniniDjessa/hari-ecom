@@ -92,7 +92,7 @@ const savedContent = unstable_cache(async (): Promise<unknown> => {
     return {}
   }
   return data?.value ?? {}
-}, ["site-content-raw"], { revalidate: 300, tags: ["site-content"] })
+}, ["site-content-raw"], { revalidate: 900, tags: ["site-content"] })
 
 /** What was saved, without the defaults (the backoffice edits this), and its version: the date of the save */
 export async function getSavedContent(): Promise<{ value: unknown; version: string | null }> {

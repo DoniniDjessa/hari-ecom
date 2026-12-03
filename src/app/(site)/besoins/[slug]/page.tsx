@@ -6,7 +6,7 @@ import { toCard } from "@/lib/types"
 import { JsonLd } from "@/components/JsonLd"
 import { ProductListing } from "@/components/ProductListing"
 
-export const revalidate = 300
+export const revalidate = 900 // 15 min: real changes are pushed at once by the web app (api/revalidate)
 
 type Params = Promise<{ slug: string }>
 

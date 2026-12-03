@@ -146,7 +146,7 @@ export function SkinQuiz() {
                     <span className={styles.num}>{i + 1}</span>
                     <div className={styles.stepBody}>
                       <p className={styles.stepTitle}><strong>{s.title}</strong> · {momentFor(s, current)}{s.optional ? " · facultatif" : ""}</p>
-                      <Link href={`/produit/${current.slug}`} className={styles.product}>
+                      <Link prefetch={false} href={`/produit/${current.slug}`} className={styles.product}>
                         <span className={styles.thumb}>{current.image && <Image src={current.image} alt="" fill sizes="80px" />}</span>
                         <span className={styles.info}>
                           <span>{current.brand}</span>
