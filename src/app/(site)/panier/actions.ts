@@ -106,11 +106,6 @@ export async function placeOrder(input: OrderInput): Promise<
     return { ok: false, error: `Plus disponible en quantité suffisante : ${unavailable.join(", ")}. Retirez-le ou réduisez la quantité.` }
   }
 
-  // the promotion prices are for orders paid online: paying at the door is not offered with them
-  if (!wave && items.some((i) => i.promo)) {
-    return { ok: false, error: "Votre panier contient des articles en promotion : ils se paient en ligne avec Wave. Choisissez « Payer maintenant avec Wave »." }
-  }
-
   const total = items.reduce((n, i) => n + i.total, 0)
   const { data, error } = await db()
     .from("hari-web-orders")
@@ -143,8 +138,7 @@ export async function placeOrder(input: OrderInput): Promise<
   return { ok: true, id: data.id, number: data.number, total }
 }
 
-/** The cart lines ("<product id>" or "pack:<id>") sold at a promotion price right now: the checkout then
- *  offers only the online payment (placeOrder refuses paying at the door for them anyway) */
+/** The cart lines ("<product id>" or "pack:<id>") sold at a promotion price right now. */
 export async function promoLines(ids: string[]): Promise<string[]> {
   const list = (Array.isArray(ids) ? ids : []).map(String).slice(0, 60)
   if (!list.length) return []

@@ -39,7 +39,6 @@ export function CartPage({ gold }: { gold: { mode: "amount" | "purchases"; perTh
   const [sent, setSent] = useState<{ total: number; summary: string } | null>(null)
   const [payment, setPayment] = useState<"livraison" | "wave">("livraison")
   // the cart lines at a promotion price right now (asked to the site: the prices in the browser may be old).
-  // With one of them, the order is paid online: "Payer à la livraison" is greyed out and Wave is picked.
   const [promoIds, setPromoIds] = useState<string[]>([])
   const lineIds = lines.map((l) => l.id).join(",")
   useEffect(() => {
@@ -48,8 +47,6 @@ export function CartPage({ gold }: { gold: { mode: "amount" | "purchases"; perTh
     promoLines(lineIds.split(",")).then((ids) => live && setPromoIds(ids)).catch(() => {})
     return () => { live = false }
   }, [lineIds])
-  const promo = promoIds.length > 0
-  useEffect(() => { if (promo) setPayment("wave") }, [promo])
   // an order to pay with Wave (kept in this browser: the client comes back from the Wave app to this page)
   const [waveOrder, setWaveOrder] = useState<WaveOrder | null>(null)
   useEffect(() => setWaveOrder(readWaveOrder()), [])
@@ -83,7 +80,7 @@ export function CartPage({ gold }: { gold: { mode: "amount" | "purchases"; perTh
     clear()
     window.scrollTo({ top: 0 })
     if (payment === "wave") {
-      const w: WaveOrder = { orderId: result.id, number: result.number, total: result.total, phone: info.phone, step: "pay", promo }
+      const w: WaveOrder = { orderId: result.id, number: result.number, total: result.total, phone: info.phone, step: "pay" }
       saveWaveOrder(w)
       setWaveOrder(w)
       return
@@ -163,7 +160,7 @@ export function CartPage({ gold }: { gold: { mode: "amount" | "purchases"; perTh
               <div className={styles.lineInfo}>
                 {l.brand && <span className={styles.brand}>{l.brand}</span>}
                 <Link href={l.href ?? `/produit/${l.slug}`} className={styles.name}>{l.name}</Link>
-                {promoIds.includes(l.id) && <span className={styles.promoTag}>Promo · paiement en ligne</span>}
+                {promoIds.includes(l.id) && <span className={styles.promoTag}>Promo</span>}
                 {l.detail && <span className={styles.unit}>{l.detail}</span>}
                 <span className={styles.unit}><Price amount={l.price} /></span>
                 <div className={styles.lineActions}>
@@ -201,12 +198,11 @@ export function CartPage({ gold }: { gold: { mode: "amount" | "purchases"; perTh
           </div>
           <fieldset className={styles.payments}>
             <legend>Paiement</legend>
-            <label className={`${styles.payOption} ${payment === "livraison" ? styles.payActive : ""} ${promo ? styles.payOff : ""}`}>
-              <input type="radio" name="payment" checked={payment === "livraison"} disabled={promo} onChange={() => setPayment("livraison")} />
+            <label className={`${styles.payOption} ${payment === "livraison" ? styles.payActive : ""}`}>
+              <input type="radio" name="payment" checked={payment === "livraison"} onChange={() => setPayment("livraison")} />
               <span>
                 <strong>Payer à la livraison</strong>
                 <small>Espèces ou Mobile Money, à la réception</small>
-                {promo && <em className={styles.payNote}>Ne concerne pas les articles en promotion : ils se paient en ligne.</em>}
               </span>
             </label>
             <label className={`${styles.payOption} ${payment === "wave" ? styles.payActive : ""}`}>
